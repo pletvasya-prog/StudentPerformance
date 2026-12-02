@@ -1,0 +1,32 @@
+@model List<string[]>
+@{
+    string kind = ViewBag.Kind;
+    ViewData["Title"] = kind == "subjects" ? "Предметы" : "Учебные группы";
+}
+<h1>@ViewData["Title"]</h1>
+<form asp-action="Directory" asp-route-kind="@kind" method="post" class="panel filters">
+    <label>Название новой записи<input name="name" required minlength="2" maxlength="100"></label>
+    @if (kind == "subjects")
+    {
+        <label>Кафедра<input name="department" required minlength="2" maxlength="120"></label>
+        <label>Код дисциплины<input name="code" required maxlength="32"></label>
+    }
+    <button name="operation" value="add">Добавить</button>
+</form>
+<section class="panel directory" aria-label="Записи справочника">
+    @if (Model.Count == 0) { <p>Пока нет записей.</p> }
+    @foreach (var row in Model)
+    {
+        <form asp-action="Directory" asp-route-kind="@kind" method="post" class="filters row">
+            <input name="id" type="hidden" value="@row[0]">
+            <label>Название<input name="name" value="@row[1]" required minlength="2" maxlength="100"></label>
+            @if (kind == "subjects")
+            {
+                <label>Кафедра<input name="department" value="@row[2]" required minlength="2" maxlength="120"></label>
+                <label>Код дисциплины<input name="code" value="@row[3]" required maxlength="32"></label>
+            }
+            <button name="operation" value="save" class="secondary">Сохранить</button>
+            <button name="operation" value="delete" formnovalidate class="danger">Удалить</button>
+        </form>
+    }
+</section>

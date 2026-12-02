@@ -1,0 +1,24 @@
+@model List<string[]>
+@{
+    ViewData["Title"] = "Преподаватели дисциплины";
+    var plan = (string[])ViewBag.Plan;
+    int planId = ViewBag.PlanId;
+}
+<p><a asp-action="Plan" asp-route-groupId="@plan[0]">К учебному плану</a></p>
+<h1>@plan[3]</h1>
+<p class="muted">@plan[1] · @plan[2]-й семестр · @plan[5] · @plan[4]</p>
+<section class="panel" aria-label="Преподаватели">
+    @if (Model.Count == 0) { <p>Преподавателей пока нет.</p> }
+    @foreach (var teacher in Model)
+    {
+        var assigned = teacher[2] == "1";
+        <form asp-action="Teaching" method="post" class="assignment row">
+            <input name="planId" type="hidden" value="@planId">
+            <input name="teacherId" type="hidden" value="@teacher[0]">
+            <div><strong>@teacher[1]</strong><div class="muted">@(assigned ? "Назначен" : "Нет назначения")</div></div>
+            <button name="operation" value="@(assigned ? "remove" : "add")" class="@(assigned ? "secondary" : "")">
+                @(assigned ? "Снять назначение" : "Назначить")
+            </button>
+        </form>
+    }
+</section>

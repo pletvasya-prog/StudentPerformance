@@ -1,0 +1,58 @@
+@model List<string[]>
+@{
+    ViewData["Title"] = "Учащиеся";
+    var groups = (List<string[]>)ViewBag.Groups;
+}
+<h1>Учащиеся</h1>
+@if (groups.Count == 0)
+{
+    <p class="panel">Для добавления учащегося <a asp-action="Directory" asp-route-kind="groups">создайте группу</a>.</p>
+}
+else
+{
+    <form asp-action="AddStudent" method="post" class="panel fields">
+        <div class="pair">
+            <label>ФИО<input name="name" required minlength="2" maxlength="120"></label>
+            <label>Группа
+                <select name="groupId" required>
+                    <option value="">Выберите группу</option>
+                    @foreach (var group in groups)
+                    {
+                        <option value="@group[0]">@group[1]</option>
+                    }
+                </select>
+            </label>
+            <label>Логин<input name="login" required minlength="3" maxlength="64" autocomplete="off"></label>
+            <label>Начальный пароль<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+        </div>
+        <button>Добавить учащегося</button>
+    </form>
+}
+@if (Model.Count == 0) { <p class="panel">Пока нет учащихся.</p> }
+@foreach (var roster in Model.GroupBy(student => student[3]).OrderBy(section => groups.Find(group => group[0] == section.Key)?[1]))
+{
+    var title = groups.Find(group => group[0] == roster.Key)?[1] ?? "Без группы";
+    <h2>@title <small class="muted">· @roster.Count()</small></h2>
+    <section class="panel" aria-label="@title">
+    @foreach (var student in roster)
+    {
+        <form asp-action="TransferStudent" method="post" class="filters row">
+            <input name="studentId" type="hidden" value="@student[0]">
+            <div class="directory-person">
+                <strong>@student[1]</strong>
+                <div class="muted">@student[2] · Задолженности: @student[4]</div>
+            </div>
+            <label>Группа
+                <select name="groupId" aria-label="Группа — @student[1]" required>
+                    <option value="">Выберите группу</option>
+                    @foreach (var group in groups)
+                    {
+                        <option value="@group[0]" selected="@(student[3] == group[0])">@group[1]</option>
+                    }
+                </select>
+            </label>
+            <button class="secondary">Перевести</button>
+        </form>
+    }
+    </section>
+}

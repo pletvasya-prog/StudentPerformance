@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "Вход";
+}
+<section class="panel login">
+    <h1>Вход в систему</h1>
+    <div asp-validation-summary="All" class="error"></div>
+    <form asp-action="Login" method="post" class="fields">
+        <label>Логин<input name="login" autocomplete="username" required maxlength="64"></label>
+        <label>Пароль<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
+        <button>Войти</button>
+    </form>
+</section>

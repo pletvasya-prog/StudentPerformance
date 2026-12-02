@@ -1,0 +1,25 @@
+@{
+    ViewData["Title"] = "Рабочий кабинет";
+}
+<h1>Рабочий кабинет</h1>
+<div class="tiles">
+    @if (User.IsInRole("Admin"))
+    {
+        <a class="tile" asp-action="Directory" asp-route-kind="subjects">Предметы</a>
+        <a class="tile" asp-action="Directory" asp-route-kind="groups">Учебные группы</a>
+        <a class="tile" asp-action="Students">Учащиеся</a>
+        <a class="tile" asp-action="Plan">Учебные планы</a>
+        <a class="tile" asp-action="Report">Отчёт за период</a>
+    }
+    else if (User.IsInRole("Teacher"))
+    {
+        <a class="tile" asp-action="Grade">Выставить оценку</a>
+        <a class="tile" asp-action="ManageGrades">Выставленные оценки</a>
+        <a class="tile" asp-action="Sheet">Ведомость по группе</a>
+    }
+    else
+    {
+        <a class="tile" asp-action="Mine">Мои оценки</a>
+        <a class="tile" asp-action="Curriculum">Предметы и задолженности</a>
+    }
+</div>

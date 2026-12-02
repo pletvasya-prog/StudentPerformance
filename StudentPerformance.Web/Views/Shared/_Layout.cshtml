@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] · Успеваемость учащихся</title>
+    <link rel="stylesheet" href="~/css/school.css" asp-append-version="true">
+</head>
+<body>
+<header>
+    <div class="shell top">
+        <a class="brand" asp-action="Index">Успеваемость учащихся</a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form asp-action="Logout" method="post" class="user"><span>@User.Identity.Name</span><button class="secondary">Выйти</button></form>
+        }
+    </div>
+</header>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <nav class="shell nav" aria-label="Разделы">
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Directory" asp-route-kind="subjects">Предметы</a>
+            <a asp-action="Directory" asp-route-kind="groups">Группы</a>
+            <a asp-action="Students">Учащиеся</a>
+            <a asp-action="Plan">Учебные планы</a>
+            <a asp-action="Report">Отчёт за период</a>
+        }
+        else if (User.IsInRole("Teacher"))
+        {
+            <a asp-action="Grade">Выставить оценку</a>
+            <a asp-action="ManageGrades">Выставленные оценки</a>
+            <a asp-action="Sheet">Ведомость по группе</a>
+        }
+        else if (User.IsInRole("Student"))
+        {
+            <a asp-action="Mine">Мои оценки</a>
+            <a asp-action="Curriculum">Предметы и задолженности</a>
+        }
+    </nav>
+}
+<main class="shell">
+    @if (TempData["Notice"] is string notice) { <p class="notice" role="status">@notice</p> }
+    @if (TempData["Error"] is string error) { <p class="error" role="alert">@error</p> }
+    @RenderBody()
+</main>
+</body>
+</html>

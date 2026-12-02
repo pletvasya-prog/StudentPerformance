@@ -1,0 +1,36 @@
+@model List<string[]>
+@{
+    ViewData["Title"] = "Предметы и задолженности";
+    string[]? group = ViewBag.Group;
+    var sections = new[] { ("current", "Текущие предметы"), ("debt", "Задолженности"), ("passed", "Пройденные предметы") };
+}
+<h1>Предметы и задолженности</h1>
+@if (group is null)
+{
+    <p class="panel">Учебная группа пока не назначена.</p>
+    return;
+}
+<p class="muted">@group[0] · @group[1]-й семестр</p>
+@foreach (var (status, title) in sections)
+{
+    <h2>@title</h2>
+    var rows = Model.Where(row => row[4] == status).ToList();
+    @if (rows.Count == 0)
+    {
+        <p class="panel muted">@(status == "debt" ? "Задолженностей нет." : "Пока нет дисциплин.")</p>
+    }
+    else
+    {
+        <div class="panel table-wrap">
+            <table>
+                <thead><tr><th>Семестр</th><th>Дисциплина</th><th>Кафедра</th><th>Код</th></tr></thead>
+                <tbody>
+                    @foreach (var row in rows)
+                    {
+                        <tr><td>@row[0]</td><td>@row[1]</td><td>@row[2]</td><td>@row[3]</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}

@@ -1,0 +1,88 @@
+@model List<string[]>
+@{
+    ViewData["Title"] = "Учебные планы";
+    var groups = (List<string[]>)ViewBag.Groups;
+    string[]? group = ViewBag.Group;
+    var subjects = (List<string[]>)ViewBag.Subjects;
+}
+<h1>Учебные планы</h1>
+@if (group is null)
+{
+    <p class="panel">Для составления плана <a asp-action="Directory" asp-route-kind="groups">создайте группу</a>.</p>
+    return;
+}
+@{
+    var current = int.Parse(group[2]);
+}
+<form asp-action="Plan" method="get" class="panel filters">
+    <label>Группа
+        <select name="groupId">
+            @foreach (var option in groups)
+            {
+                <option value="@option[0]" selected="@(option[0] == group[0])">@(option[3].Length == 0 ? option[1] : $"{option[3]} · {option[1]}")</option>
+            }
+        </select>
+    </label>
+    <button>Показать план</button>
+</form>
+@if (group[3].Length != 0)
+{
+    <p><strong>@group[5] @group[6]</strong> · @group[4]</p>
+    <p class="muted"><a href="https://www.vlsu.ru/sveden/education/">Учебные планы ВлГУ</a> · набор @group[7] года</p>
+}
+<div class="panel assignment">
+    <strong>Текущий семестр группы @group[1] — @current-й</strong>
+    @if (current < 12)
+    {
+        <form asp-action="OpenNextSemester" method="post">
+            <input type="hidden" name="groupId" value="@group[0]">
+            <input type="hidden" name="nextSemester" value="@(current + 1)">
+            <button class="secondary">Открыть @(current + 1)-й семестр</button>
+        </form>
+    }
+</div>
+<form asp-action="AddPlanItem" method="post" class="panel filters">
+    <input type="hidden" name="groupId" value="@group[0]">
+    <label>Дисциплина
+        <select name="subjectId" required>
+            <option value="">Выберите дисциплину</option>
+            @foreach (var subject in subjects)
+            {
+                <option value="@subject[0]">@subject[1] · @subject[3] · @subject[2]</option>
+            }
+        </select>
+    </label>
+    <label>Семестр<input name="semester" type="number" min="1" max="12" value="@current" required></label>
+    <button>Добавить в план</button>
+</form>
+@foreach (var section in Model.GroupBy(row => row[1]))
+{
+    var semester = int.Parse(section.Key);
+    <h2>@semester-й семестр <small class="muted">@(semester == current ? "Текущий" : semester < current ? "Прошедший" : "Будущий")</small></h2>
+    <div class="panel table-wrap">
+        <table>
+            <thead><tr><th>Дисциплина</th><th>Кафедра</th><th>Преподаватели</th><th>Действия</th></tr></thead>
+            <tbody>
+                @foreach (var row in section)
+                {
+                    <tr>
+                        <td>@row[2] <div class="muted">@(row[6].Length == 0 ? row[4] : row[6])</div></td>
+                        <td>@row[3]</td>
+                        <td>@(row[5].Length > 0 ? row[5] : "Без назначения")</td>
+                        <td>
+                            <a asp-action="Teaching" asp-route-planId="@row[0]">Назначения</a>
+                            @if (semester > current)
+                            {
+                                <form asp-action="RemovePlanItem" method="post">
+                                    <input type="hidden" name="groupId" value="@group[0]">
+                                    <input type="hidden" name="planId" value="@row[0]">
+                                    <button class="danger">Убрать из плана</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
