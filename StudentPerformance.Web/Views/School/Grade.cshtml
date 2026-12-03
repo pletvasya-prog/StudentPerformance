@@ -1,0 +1,36 @@
+@model GradeInput
+@{
+    ViewData["Title"] = "Выставить оценку";
+    var students = (List<string[]>)ViewBag.Students;
+    var subjects = (List<string[]>)ViewBag.Subjects;
+}
+<h1>Выставить оценку</h1>
+@if (!subjects.Any())
+{
+    <p class="panel muted">Вам пока не назначены предметы. Обратитесь к администратору.</p>
+    return;
+}
+<form asp-action="Grade" method="post" class="panel fields grade">
+    <div asp-validation-summary="All" class="error"></div>
+    <label>Учащийся
+        <select asp-for="StudentId" required>
+            <option value="">Выберите учащегося</option>
+            @foreach (var student in students)
+            {
+                <option value="@student[0]" data-group="@student[2]">@student[1]</option>
+            }
+        </select>
+    </label>
+    <label>Предмет и семестр
+        <select asp-for="PlanId" required>
+            <option value="">Выберите предмет</option>
+            @foreach (var subject in subjects)
+            {
+                <option value="@subject[0]" data-group="@subject[2]">@subject[1]</option>
+            }
+        </select>
+    </label>
+    <partial name="_GradeFields" model="Model" />
+    <button>Сохранить оценку</button>
+</form>
+<script src="~/js/grade-options.js" asp-append-version="true" defer></script>

@@ -1,0 +1,22 @@
+@model GradeInput
+    <label>Тип оценки
+        <select asp-for="Kind" required>
+            <option value="current">Текущая оценка</option>
+            <option value="credit">Зачёт</option>
+            <option value="graded-credit">Дифференцированный зачёт</option>
+            <option value="exam">Экзамен</option>
+        </select>
+    </label>
+    <div class="pair">
+        <label>Результат
+            <select asp-for="Value" required>
+                <option value="">Выберите результат</option>
+                <option value="2" data-scale="numeric">2</option><option value="3" data-scale="numeric">3</option>
+                <option value="4" data-scale="numeric">4</option><option value="5" data-scale="numeric">5</option>
+                <option value="0" data-scale="credit">Не зачтено</option>
+                <option value="1" data-scale="credit">Зачтено</option>
+            </select>
+        </label>
+        <label>Дата<input asp-for="Date" type="date" asp-format="{0:yyyy-MM-dd}" required max="@DateTime.Today.ToString("yyyy-MM-dd")"></label>
+    </div>
+    <label>Комментарий <span class="muted">(необязательно)</span><textarea asp-for="Comment" rows="3" maxlength="300"></textarea></label>

@@ -1,0 +1,13 @@
+@model GradeInput
+@{
+    ViewData["Title"] = "Изменить оценку";
+}
+<h1>Изменить оценку</h1>
+<p>@ViewBag.GradeContext</p>
+<form asp-action="EditGrade" asp-route-id="@ViewBag.GradeId" method="post" class="panel fields grade">
+    <div asp-validation-summary="All" class="error"></div>
+    <partial name="_GradeFields" model="Model" />
+    <button>Сохранить изменения</button>
+    <a asp-action="ManageGrades">Назад к оценкам</a>
+</form>
+<script src="~/js/grade-options.js" asp-append-version="true" defer></script>
