@@ -1,0 +1,84 @@
+@model ResultsPage
+@{
+    ViewData["Title"] = Model.Title;
+    var personal = Model.FilterAction is null && !Model.Manage;
+    var showResults = ViewData.ModelState.IsValid && (Model.Groups is null || Model.GroupId > 0);
+}
+<h1>@Model.Title</h1>
+@if (Model.FilterAction is not null)
+{
+    <form asp-action="@Model.FilterAction" method="get" class="panel filters">
+        @if (Model.Groups is not null)
+        {
+            <label>Группа
+                <select name="groupId" required>
+                    <option value="">Выберите группу</option>
+                    @foreach (var group in Model.Groups)
+                    {
+                        <option value="@group[0]" selected="@(group[0] == Model.GroupId.ToString())">@group[1]</option>
+                    }
+                </select>
+            </label>
+        }
+        <label>С<input name="from" type="date" required value="@Model.From?.ToString("yyyy-MM-dd")"></label>
+        <label>По<input name="to" type="date" required value="@Model.To?.ToString("yyyy-MM-dd")"></label>
+        <button>Сформировать</button>
+    </form>
+}
+<div asp-validation-summary="All" class="error"></div>
+@if (showResults)
+{
+    @if (Model.Rows.Count == 0)
+    {
+        <p class="panel muted">@(Model.Groups is null ? "Оценок нет." : "В группе пока нет учащихся.")</p>
+    }
+    else
+    {
+        <div class="panel table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        @if (!personal) { <th>Учащийся</th><th>Группа</th> }
+                        <th>Предмет</th><th>Семестр</th><th>Тип</th><th>Результат</th><th>Дата</th><th>Преподаватель</th><th>Комментарий</th>
+                        @if (Model.Manage) { <th>Действия</th> }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            @if (!personal) { <td>@row[0]</td><td>@row[1]</td> }
+                            @if (row[3].Length == 0)
+                            {
+                                <td colspan="7" class="muted">Нет оценок за период</td>
+                            }
+                            else
+                            {
+                                var kind = row[8] switch
+                                {
+                                    "credit" => "Зачёт",
+                                    "graded-credit" => "Дифференцированный зачёт",
+                                    "exam" => "Экзамен",
+                                    _ => "Текущая оценка"
+                                };
+                                var result = row[8] == "credit" ? (row[3] == "5" ? "Зачтено" : "Не зачтено") : row[3];
+                                <td>@row[2]</td><td>@row[7]</td><td>@kind</td><td><strong class="mark">@result</strong></td>
+                                <td>@DateOnly.ParseExact(row[4], "yyyy-MM-dd").ToString("dd.MM.yyyy")</td><td>@row[5]</td><td>@row[6]</td>
+                                @if (Model.Manage)
+                                {
+                                    <td>
+                                        <a asp-action="EditGrade" asp-route-id="@row[9]">Изменить</a>
+                                        <form asp-action="DeleteGrade" asp-route-id="@row[9]" method="post"
+                                              onsubmit="return confirm('Удалить эту оценку?');">
+                                            <button class="danger">Удалить</button>
+                                        </form>
+                                    </td>
+                                }
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
